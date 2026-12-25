@@ -172,6 +172,14 @@ const packageGroups: PackageGroup[] = [
                 category: 'Service Adapter',
                 compatibility: 'Phestus service interface',
             },
+            {
+                name: 'drizzle',
+                description: 'This is a service adapter that uses DrizzleORM under the hood allowing for deep integrations with a variety of SQL based DBs.',
+                version: '0.1.0',
+                status: 'development',
+                category: 'Service Adapter',
+                compatibility: 'Phestus service interface',
+            },
         ],
     },
 ]
