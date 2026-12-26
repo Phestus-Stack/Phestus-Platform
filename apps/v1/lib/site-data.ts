@@ -97,8 +97,13 @@ export const ecosystemData = {
     serviceAdapters: [
         {
             name: 'In Memory',
-            slug: 'in-memory',
+            slug: '@phestus/in-memory',
             description: 'A service adapter that is built for in memory usage which allows for convenient testing and fast implementation',
+        },
+        {
+            name: 'DrizzleORM',
+            slug: '@phestus/drizzleORM',
+            description: 'This service adapter utilizes DrizzleORM underneath the hood allowing for deep integrations with a wide variety of SQL based DMBSs.',
         },
         {
             name: 'Custom Service',
@@ -174,7 +179,7 @@ export const featuresData = {
         },
         {
             title: 'Service Adapters',
-            description: 'Connect Phestus to Payload CMS, Sanity, or your own application service.',
+            description: 'Connect Phestus to a wide variety of SQL based DBMSs. This system is currently being rebuilt and will be updated/added to the docs soon.',
         },
         {
             title: 'Auth & Middleware',

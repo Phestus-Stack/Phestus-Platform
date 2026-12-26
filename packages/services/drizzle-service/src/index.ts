@@ -6,4 +6,4 @@ export {
     getColumnBuilder,
 } from './data/schema-builder'
 
-export { buildWhere } from './schema/query-builder'
+export { buildWhere } from './data/query-builder'

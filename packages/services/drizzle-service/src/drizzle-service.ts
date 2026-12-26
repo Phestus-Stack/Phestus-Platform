@@ -21,7 +21,7 @@ import {
     getColumnType,
 } from './data/schema-builder'
 
-import { buildWhere } from './schema/query-builder'
+import { buildWhere } from './data/query-builder'
 
 type DynamicTable = any
 
