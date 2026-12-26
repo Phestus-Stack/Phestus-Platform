@@ -1,10 +1,4 @@
-
 import type { PhestusContext } from "../../../types";
-
-import type {
-    PhestusDataService,
-    PhestusSchemaService,
-} from "../data";
 
 import type { PhestusMigrationService } from "../migrations";
 
@@ -14,7 +8,7 @@ import type {
 
 import type { PhestusHealthService } from "./health";
 import type { PhestusTransactionService } from "./transaction";
-import type { PhestusSchemaManager } from "../../engines/schema/schema-manager";
+import type { PhestusDataManager, PhestusSchemaManager } from "../../engines";
 
 // --------------------------------------------------
 // Metadata
@@ -36,9 +30,10 @@ export interface PhestusService {
 
     // Core services
     readonly health: PhestusHealthService;
-    readonly data: PhestusDataService;
-    readonly schema: PhestusSchemaService;
-    readonly schemaManager: PhestusSchemaManager;
+
+    readonly data: PhestusDataManager;
+    readonly schema: PhestusSchemaManager;
+    
     readonly transaction: PhestusTransactionService;
     readonly migrations: PhestusMigrationService;
 
