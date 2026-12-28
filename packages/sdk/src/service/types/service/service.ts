@@ -7,8 +7,20 @@ import type {
 } from "./capabilities";
 
 import type { PhestusHealthService } from "./health";
-import type { PhestusTransactionService } from "./transaction";
 import type { PhestusDataManager, PhestusSchemaManager } from "../../engines";
+import type { PhestusTransactionService } from "../transactions";
+
+// --------------------------------------------------
+// Lifecycle
+// --------------------------------------------------
+
+export type PhestusLifecycleState =
+    | "created"
+    | "initializing"
+    | "initialized"
+    | "shuttingDown"
+    | "shutdown"
+    | "failed";
 
 // --------------------------------------------------
 // Metadata

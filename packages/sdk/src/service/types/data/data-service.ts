@@ -58,6 +58,16 @@ export interface PhestusDataService {
         options?: PhestusBulkOperationOptions,
     ): Promise<PhestusBulkResult<T>>;
 
+    /**
+     * Updates a document.
+     *
+     * When concurrency options are supplied, the provider
+     * must perform an atomic version comparison and update.
+     *
+     * A stale expectedVersion must throw CONFLICT.
+     * A missing document returns null.
+     */
+
     update<T = PhestusDocument>(
         collection: string,
         id: string,

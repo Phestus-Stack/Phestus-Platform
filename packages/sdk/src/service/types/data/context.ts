@@ -1,3 +1,5 @@
+import { PhestusTransactionHandle } from "../transactions";
+
 export interface PhestusOperationContext {
     requestId?: string;
     correlationId?: string;
@@ -6,6 +8,8 @@ export interface PhestusOperationContext {
     tenantId?: string;
 
     signal?: AbortSignal;
+
+    transaction?: PhestusTransactionHandle;
 }
 
 export interface PhestusAuditMetadata {

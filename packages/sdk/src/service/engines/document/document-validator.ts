@@ -1,5 +1,6 @@
 
 import { PhestusDocumentValidationIssueCode } from "../../types";
+
 import type {
     PhestusDocument,
     PhestusCreateInput,
@@ -10,7 +11,6 @@ import type {
     PhestusSchema,
     PhestusSchemaField,
     PhestusObjectField,
-    PhestusArrayField,
 } from "../../types/data/schema";
 
 import type {
@@ -35,9 +35,7 @@ export interface PhestusDocumentValidationIssue {
 // Validation Result
 // --------------------------------------------------
 
-export type PhestusDocumentValidationResult<
-    T = PhestusDocument,
-> =
+export type PhestusDocumentValidationResult<T> =
     | {
         success: true;
         data: T;
@@ -57,13 +55,13 @@ export interface PhestusDocumentValidator {
     validateCreate(
         schema: PhestusSchema,
         input: PhestusCreateInput,
-    ): PhestusDocumentValidationResult;
+    ): PhestusDocumentValidationResult<PhestusCreateInput>;
 
     validateUpdate(
         schema: PhestusSchema,
         current: PhestusDocument,
         input: PhestusUpdateInput,
-    ): PhestusDocumentValidationResult;
+    ): PhestusDocumentValidationResult<PhestusDocument>;
 }
 
 // --------------------------------------------------
@@ -84,9 +82,9 @@ export class PhestusDocumentValidatorEngine
     validateCreate(
         schema: PhestusSchema,
         input: PhestusCreateInput,
-    ): PhestusDocumentValidationResult {
+    ): PhestusDocumentValidationResult<PhestusCreateInput> {
         if (!isPlainObject(input)) {
-            return this.failure([{
+            return this.failure<PhestusCreateInput>([{
                 path: [],
                 code: "INVALID_TYPE",
                 message: "Document input must be an object.",
@@ -94,10 +92,15 @@ export class PhestusDocumentValidatorEngine
         }
 
         const issues: PhestusDocumentValidationIssue[] = [];
-        const data: PhestusDocument = {};
+        const data: PhestusCreateInput = {};
 
-        // Reject unknown root fields
+        // Reject unknown and system-managed root fields.
         for (const key of Object.keys(input)) {
+            if (isSystemField(key)) {
+                issues.push(this.systemFieldIssue(key));
+                continue;
+            }
+
             if (!Object.hasOwn(schema.fields, key)) {
                 issues.push({
                     path: [key],
@@ -107,8 +110,13 @@ export class PhestusDocumentValidatorEngine
             }
         }
 
-        // Process declared fields
+        // Process declared fields.
         for (const [key, field] of Object.entries(schema.fields)) {
+            if (isSystemField(key)) {
+                issues.push(this.systemFieldIssue(key));
+                continue;
+            }
+
             const exists = Object.hasOwn(input, key);
 
             let value: unknown;
@@ -129,10 +137,9 @@ export class PhestusDocumentValidatorEngine
                 continue;
             }
 
-            // Apply nested defaults
+            // Apply nested defaults before validation.
             value = applyNestedDefaults(field, value);
 
-            // Validate the resulting field value
             const result = this.fieldValidator.validate(
                 field,
                 value,
@@ -153,7 +160,7 @@ export class PhestusDocumentValidatorEngine
         }
 
         if (issues.length > 0) {
-            return this.failure(issues);
+            return this.failure<PhestusCreateInput>(issues);
         }
 
         return this.success(data);
@@ -167,9 +174,9 @@ export class PhestusDocumentValidatorEngine
         schema: PhestusSchema,
         current: PhestusDocument,
         input: PhestusUpdateInput,
-    ): PhestusDocumentValidationResult {
+    ): PhestusDocumentValidationResult<PhestusDocument> {
         if (!isPlainObject(current)) {
-            return this.failure([{
+            return this.failure<PhestusDocument>([{
                 path: [],
                 code: "INVALID_TYPE",
                 message: "Current document must be an object.",
@@ -177,31 +184,98 @@ export class PhestusDocumentValidatorEngine
         }
 
         if (!isPlainObject(input)) {
-            return this.failure([{
+            return this.failure<PhestusDocument>([{
                 path: [],
                 code: "INVALID_TYPE",
                 message: "Update input must be an object.",
             }]);
         }
 
-        // Merge existing document with update input
-        const data = mergeDocuments(current, input);
+        const issues: PhestusDocumentValidationIssue[] = [];
 
-        return this.validateDocument(schema, data);
+        // Reject attempts to modify system-managed fields.
+        for (const key of Object.keys(input)) {
+            if (isSystemField(key)) {
+                issues.push(this.systemFieldIssue(key));
+            }
+        }
+
+        // Remove system fields before merging, even when the input
+        // was supplied at runtime without TypeScript type checking.
+        const safeInput = Object.fromEntries(
+            Object.entries(input).filter(
+                ([key]) => !isSystemField(key),
+            ),
+        ) as PhestusUpdateInput;
+
+        // Merge existing document with the permitted update fields.
+        const data = mergeDocuments(current, safeInput);
+
+        const result = this.validateDocument(schema, data);
+
+        if (!result.success) {
+            return this.failure<PhestusDocument>([
+                ...issues,
+                ...result.issues,
+            ]);
+        }
+
+        if (issues.length > 0) {
+            return this.failure<PhestusDocument>(issues);
+        }
+
+        return this.success(result.data);
     }
 
     // --------------------------------------------------
-    // Document Validation
+    // Persisted Document Validation
     // --------------------------------------------------
 
     private validateDocument(
         schema: PhestusSchema,
         data: PhestusDocument,
-    ): PhestusDocumentValidationResult {
+    ): PhestusDocumentValidationResult<PhestusDocument> {
         const issues: PhestusDocumentValidationIssue[] = [];
 
-        // Reject unknown root fields
+        // Validate the system-managed ID.
+        if (
+            typeof data.id !== "string" ||
+            data.id.trim().length === 0
+        ) {
+            issues.push({
+                path: ["id"],
+                code: "INVALID_TYPE",
+                message: "Document ID must be a non-empty string.",
+            });
+        }
+
+        // Validate the system-managed version.
+        if (schema.options?.versioning) {
+            if (
+                typeof data._version !== "number" ||
+                !Number.isInteger(data._version) ||
+                data._version < 1
+            ) {
+                issues.push({
+                    path: ["_version"],
+                    code: "INVALID_TYPE",
+                    message: "Versioned documents must have a positive integer version.",
+                });
+            }
+        } else if (data._version !== undefined) {
+            issues.push({
+                path: ["_version"],
+                code: "INVALID_TYPE",
+                message: "Documents in non-versioned collections cannot have a version.",
+            });
+        }
+
+        // Reject unknown root fields.
         for (const key of Object.keys(data)) {
+            if (isSystemField(key)) {
+                continue;
+            }
+
             if (!Object.hasOwn(schema.fields, key)) {
                 issues.push({
                     path: [key],
@@ -211,8 +285,13 @@ export class PhestusDocumentValidatorEngine
             }
         }
 
-        // Validate declared fields
+        // Validate declared fields.
         for (const [key, field] of Object.entries(schema.fields)) {
+            if (isSystemField(key)) {
+                issues.push(this.systemFieldIssue(key));
+                continue;
+            }
+
             if (!Object.hasOwn(data, key)) {
                 if (field.required) {
                     issues.push({
@@ -241,19 +320,33 @@ export class PhestusDocumentValidatorEngine
         }
 
         if (issues.length > 0) {
-            return this.failure(issues);
+            return this.failure<PhestusDocument>(issues);
         }
 
         return this.success(data);
     }
 
     // --------------------------------------------------
+    // Issue Helpers
+    // --------------------------------------------------
+
+    private systemFieldIssue(
+        key: string,
+    ): PhestusDocumentValidationIssue {
+        return {
+            path: [key],
+            code: "UNKNOWN_FIELD",
+            message: `"${key}" is a system-managed field and cannot be supplied or defined by developers.`,
+        };
+    }
+
+    // --------------------------------------------------
     // Result Helpers
     // --------------------------------------------------
 
-    private success(
-        data: PhestusDocument,
-    ): PhestusDocumentValidationResult {
+    private success<T>(
+        data: T,
+    ): PhestusDocumentValidationResult<T> {
         return {
             success: true,
             data,
@@ -261,9 +354,9 @@ export class PhestusDocumentValidatorEngine
         };
     }
 
-    private failure(
+    private failure<T>(
         issues: PhestusDocumentValidationIssue[],
-    ): PhestusDocumentValidationResult {
+    ): PhestusDocumentValidationResult<T> {
         return {
             success: false,
             issues,
@@ -324,6 +417,10 @@ function applyObjectDefaults(
 // --------------------------------------------------
 // Value Helpers
 // --------------------------------------------------
+
+function isSystemField(key: string): boolean {
+    return key === "id" || key === "_version";
+}
 
 function isPlainObject(
     value: unknown,

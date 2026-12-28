@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 import type {
@@ -23,8 +24,8 @@ export const PhestusQueryScalarSchema = z.union([
 ]);
 
 export const PhestusQueryValueSchema = z.union([
-    PhestusQueryScalarSchema,
     JsonValueSchema,
+    z.date(),
 ]);
 
 export const PhestusComparisonValueSchema = z.union([
@@ -81,7 +82,8 @@ export const PhestusWhereSchema: z.ZodType<PhestusWhere> =
             not: PhestusWhereSchema.optional(),
         }).strict().refine(
             (where) =>
-                where.fields !== undefined ||
+                (where.fields !== undefined &&
+                    Object.keys(where.fields).length > 0) ||
                 where.and !== undefined ||
                 where.or !== undefined ||
                 where.not !== undefined,

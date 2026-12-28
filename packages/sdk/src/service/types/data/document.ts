@@ -28,8 +28,18 @@ export type PhestusSchemaValue =
     | PhestusBinary
     | PhestusJsonValue;
 
-export type PhestusDocument = Record<string, unknown>;
+export interface PhestusDocument {
+    id: string;
+    _version?: number;
+    [key: string]: unknown;
+}
 
-export type PhestusCreateInput = Record<string, unknown>;
+export type PhestusCreateInput = Record<string, unknown> & {
+    id?: never;
+    _version?: never;
+};
 
-export type PhestusUpdateInput = Record<string, unknown>;
+export type PhestusUpdateInput = Record<string, unknown> & {
+    id?: never;
+    _version?: never;
+};

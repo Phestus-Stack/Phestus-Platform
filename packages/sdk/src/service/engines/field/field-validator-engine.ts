@@ -3,9 +3,11 @@ import type {
     PhestusSchemaField,
 } from "../../types/data/schema";
 
-import type {
-    PhestusFieldValidator,
-    PhestusFieldValidationResult,
+import {
+    fieldValidationFailure,
+    fieldValidationSuccess,
+    type PhestusFieldValidator,
+    type PhestusFieldValidationResult,
 } from "./field-validator";
 
 import {
@@ -40,23 +42,15 @@ export class PhestusFieldValidatorEngine
         value: unknown,
     ): PhestusFieldValidationResult {
 
-        // Handle nullability centrally
+        // Handle nullability centrally.
         if (value === null) {
-            if (field.nullable) {
-                return {
-                    success: true,
-                    issues: [],
-                };
-            }
-
-            return {
-                success: false,
-                issues: [{
+            return field.nullable
+                ? fieldValidationSuccess()
+                : fieldValidationFailure([{
                     path: [],
                     code: "INVALID_VALUE",
                     message: "Value cannot be null.",
-                }],
-            };
+                }]);
         }
 
         switch (field.type) {
@@ -110,7 +104,12 @@ export class PhestusFieldValidatorEngine
 
             default: {
                 const exhaustiveCheck: never = field;
-                return exhaustiveCheck;
+
+                return fieldValidationFailure([{
+                    path: [],
+                    code: "INVALID_VALUE",
+                    message: `Unsupported field type: ${String(exhaustiveCheck)}.`,
+                }]);
             }
         }
     }

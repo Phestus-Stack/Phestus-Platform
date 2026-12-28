@@ -72,12 +72,6 @@ const STRING_FIELD_TYPES = new Set([
     "url",
 ]);
 
-const NUMERIC_FIELD_TYPES = new Set([
-    "integer",
-    "decimal",
-    "number",
-]);
-
 // --------------------------------------------------
 // Where Validator
 // --------------------------------------------------

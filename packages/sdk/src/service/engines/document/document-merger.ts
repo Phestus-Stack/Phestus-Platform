@@ -12,7 +12,15 @@ export function mergeDocuments(
     current: PhestusDocument,
     updates: PhestusUpdateInput,
 ): PhestusDocument {
-    return mergeObjects(current, updates);
+    const merged = mergeObjects(current, updates);
+
+    return {
+        ...merged,
+        id: current.id,
+        ...(current._version !== undefined
+            ? { _version: current._version }
+            : {}),
+    };
 }
 
 // --------------------------------------------------

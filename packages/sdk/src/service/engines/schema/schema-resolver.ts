@@ -66,6 +66,11 @@ export class PhestusSchemaResolver {
             available.set(schema.slug, schema);
         }
 
+        // Validate reserved system fields across every schema.
+        for (const schema of available.values()) {
+            this.validateSystemFields(schema);
+        }
+
         // Validate relationships across EVERY schema in the
         // resulting registry, not just the incoming schemas.
         for (const schema of available.values()) {
@@ -256,5 +261,18 @@ export class PhestusSchemaResolver {
         }
 
         return relationships;
+    }
+
+    private validateSystemFields(schema: PhestusSchema): void {
+        const reservedFields = ["id", "_version"];
+
+        for (const field of reservedFields) {
+            if (Object.hasOwn(schema.fields, field)) {
+                throw new PhestusError(
+                    "VALIDATION_ERROR",
+                    `Field "${field}" is reserved and cannot be defined in collection "${schema.slug}".`,
+                );
+            }
+        }
     }
 }

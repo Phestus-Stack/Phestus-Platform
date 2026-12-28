@@ -14,6 +14,7 @@ export const PhestusOperationContextSchema = z.object({
     correlationId: z.string().min(1).optional(),
     traceId: z.string().min(1).optional(),
     tenantId: z.string().min(1).optional(),
+    transaction: z.string().min(1).optional(),
 
     signal: z.custom<AbortSignal>(
         value =>
@@ -38,7 +39,7 @@ export const PhestusIdempotencyOptionsSchema = z.object({
 // --------------------------------------------------
 
 export const PhestusConcurrencyOptionsSchema = z.object({
-    expectedVersion: z.number().int().nonnegative(),
+    expectedVersion: z.number().int().positive(),
 }).strict();
 
 // --------------------------------------------------
@@ -47,16 +48,19 @@ export const PhestusConcurrencyOptionsSchema = z.object({
 
 export const PhestusBulkOptionsSchema = z.object({
     atomic: z.boolean().default(false),
-    continueOnError: z.boolean().default(true),
-}).strict().superRefine((options, ctx) => {
-    if (options.atomic && options.continueOnError) {
-        ctx.addIssue({
-            code: "custom",
+    continueOnError: z.boolean().optional(),
+}).strict()
+    .refine(
+        options => !(options.atomic && options.continueOnError === true),
+        {
             message: "Atomic bulk operations cannot continue after an error.",
             path: ["continueOnError"],
-        });
-    }
-});
+        },
+    )
+    .transform(options => ({
+        atomic: options.atomic,
+        continueOnError: options.continueOnError ?? !options.atomic,
+    }));
 
 // --------------------------------------------------
 // Operation Options

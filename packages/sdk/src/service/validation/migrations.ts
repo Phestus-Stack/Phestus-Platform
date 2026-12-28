@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 import type {
@@ -32,14 +33,15 @@ export const PhestusMigrationSchema: z.ZodType<PhestusMigration> =
         id: z.string().min(1).max(255),
         name: z.string().min(1).max(255),
         version: z.string().min(1).max(64),
+        checksum: z.string().min(1).max(255),
 
         up: z.custom<PhestusMigration["up"]>(
-            value => typeof value === "function",
+            (value) => typeof value === "function",
             "Migration must provide an up function.",
         ),
 
         down: z.custom<NonNullable<PhestusMigration["down"]>>(
-            value => typeof value === "function",
+            (value) => typeof value === "function",
             "Migration down must be a function.",
         ).optional(),
     }).strict();
@@ -50,9 +52,18 @@ export const PhestusMigrationSchema: z.ZodType<PhestusMigration> =
 
 export const PhestusMigrationOptionsSchema: z.ZodType<PhestusMigrationOptions> =
     z.object({
-        target: z.string().min(1).max(64).optional(),
+        target: z.string().min(1).max(255).optional(),
         dryRun: z.boolean().optional(),
         transaction: z.boolean().optional(),
+
+        signal: z.custom<AbortSignal>(
+            (value): value is AbortSignal =>
+                typeof value === "object" &&
+                value !== null &&
+                "aborted" in value &&
+                typeof value.aborted === "boolean",
+            "Invalid AbortSignal.",
+        ).optional(),
     }).strict();
 
 // --------------------------------------------------
@@ -64,6 +75,7 @@ export const PhestusAppliedMigrationSchema: z.ZodType<PhestusAppliedMigration> =
         id: z.string().min(1).max(255),
         name: z.string().min(1).max(255),
         version: z.string().min(1).max(64),
+        checksum: z.string().min(1).max(255),
         appliedAt: z.date(),
         executionTime: z.number().finite().nonnegative(),
     }).strict();

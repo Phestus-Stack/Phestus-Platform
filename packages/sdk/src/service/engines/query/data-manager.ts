@@ -9,6 +9,7 @@ import {
     PhestusError,
     type PhestusOperationOptions,
     type PhestusQuery,
+    PhestusServiceCapabilities,
     type PhestusUpdateInput,
     type PhestusUpdateOptions,
 } from "../../types";
@@ -45,6 +46,7 @@ export class PhestusDataManager {
         private readonly documentValidator: PhestusDocumentValidator,
         private readonly queryValidator: PhestusQueryValidator,
         private readonly service: PhestusDataService,
+        private readonly capabilities: PhestusServiceCapabilities,
     ) { }
 
     // --------------------------------------------------
@@ -220,16 +222,47 @@ export class PhestusDataManager {
     ): Promise<T | null> {
         const schema = this.registry.resolve(collection);
 
-        // Retrieve the existing document so the validator can
-        // validate the complete document after applying changes.
+        if (options?.concurrency) {
+            if (
+                !schema.options?.versioning ||
+                !this.capabilities.versioning ||
+                !this.capabilities.optimisticConcurrency
+            ) {
+                throw new PhestusError(
+                    "UNSUPPORTED_OPERATION",
+                    `Optimistic concurrency is not supported for collection "${collection}".`,
+                );
+            }
+        }
+
+        // Retrieve the current document for validation.
+        // Only pass operation context to this read.
         const current = await this.service.findById<PhestusDocument>(
             collection,
             id,
-            options,
+            { context: options?.context },
         );
 
         if (current === null) {
             return null;
+        }
+
+        // Perform an early version check.
+        // The provider must still enforce this atomically.
+        if (options?.concurrency) {
+            if (current._version === undefined) {
+                throw new PhestusError(
+                    "INTERNAL_ERROR",
+                    `Document "${id}" in collection "${collection}" is missing its version.`,
+                );
+            }
+
+            if (current._version !== options.concurrency.expectedVersion) {
+                throw new PhestusError(
+                    "CONFLICT",
+                    `Document "${id}" has changed since it was last retrieved.`,
+                );
+            }
         }
 
         const result = this.documentValidator.validateUpdate(
@@ -245,8 +278,7 @@ export class PhestusDataManager {
             );
         }
 
-        // Forward the original partial update rather than the
-        // merged document returned by the validator.
+        // The provider performs the actual atomic update.
         return this.service.update<T>(
             collection,
             id,
@@ -254,6 +286,7 @@ export class PhestusDataManager {
             options,
         );
     }
+
 
     // --------------------------------------------------
     // Delete

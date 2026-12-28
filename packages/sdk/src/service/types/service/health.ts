@@ -1,15 +1,13 @@
-export type PhestusHealthStatus =
-    | "healthy"
-    | "degraded"
-    | "unhealthy";
-
-export interface PhestusHealthResult {
-    status: PhestusHealthStatus;
-    checkedAt: Date;
-    latency?: number;
-    message?: string;
+export interface PhestusHealthCheck {
+    readonly status: "healthy" | "degraded" | "unhealthy";
+    readonly initialized: boolean;
+    readonly timestamp: Date;
+    readonly checks: Record<string, {
+        readonly status: "healthy" | "degraded" | "unhealthy";
+        readonly message?: string;
+    }>;
 }
 
 export interface PhestusHealthService {
-    check(): Promise<PhestusHealthResult>;
+    check(): Promise<PhestusHealthCheck>;
 }

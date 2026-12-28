@@ -70,27 +70,29 @@ export const PhestusSchemaValueSchema: z.ZodType<PhestusSchemaValue> =
 // --------------------------------------------------
 
 export const PhestusDocumentSchema: z.ZodType<PhestusDocument> =
-    z.record(
-        z.string(),
-        z.unknown(),
-    );
+    z.object({
+        id: z.string().min(1),
+        _version: z.number().int().nonnegative().optional(),
+    }).catchall(z.unknown());
 
 // --------------------------------------------------
 // Create Input
 // --------------------------------------------------
 
 export const PhestusCreateInputSchema: z.ZodType<PhestusCreateInput> =
-    z.record(
-        z.string(),
-        z.unknown(),
-    );
+    z.record(z.string(), z.unknown())
+        .refine(
+            data => !("id" in data) && !("_version" in data),
+            "Create input cannot contain system-managed fields.",
+        );
 
 // --------------------------------------------------
 // Update Input
 // --------------------------------------------------
 
 export const PhestusUpdateInputSchema: z.ZodType<PhestusUpdateInput> =
-    z.record(
-        z.string(),
-        z.unknown(),
-    );
+    z.record(z.string(), z.unknown())
+        .refine(
+            data => !("id" in data) && !("_version" in data),
+            "Update input cannot contain system-managed fields.",
+        );

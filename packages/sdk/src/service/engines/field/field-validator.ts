@@ -1,4 +1,8 @@
-import type { PhestusFieldValidationIssueCode } from "../../types/errors"
+
+import type {
+    PhestusFieldValidationIssueCode,
+} from "../../types/errors";
+
 import type {
     PhestusSchemaField,
 } from "../../types/data/schema";
@@ -26,6 +30,26 @@ export type PhestusFieldValidationResult =
         success: false;
         issues: PhestusFieldValidationIssue[];
     };
+
+// --------------------------------------------------
+// Result Helpers
+// --------------------------------------------------
+
+export function fieldValidationSuccess(): PhestusFieldValidationResult {
+    return {
+        success: true,
+        issues: [],
+    };
+}
+
+export function fieldValidationFailure(
+    issues: PhestusFieldValidationIssue[],
+): PhestusFieldValidationResult {
+    return {
+        success: false,
+        issues,
+    };
+}
 
 // --------------------------------------------------
 // Field Validator
