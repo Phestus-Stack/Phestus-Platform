@@ -29,7 +29,7 @@ const packageGroups: PackageGroup[] = [
             {
                 name: '@phestus/sdk',
                 description: 'Provides the core typing for the Phestus platform.',
-                version: '0.1.0',
+                version: '0.2.0',
                 status: 'stable',
                 category: 'Foundation',
                 compatibility: 'N/A',
@@ -107,7 +107,7 @@ const packageGroups: PackageGroup[] = [
             {
                 name: '@phestus/middleware-module',
                 description: 'Allows developers to build dynamic middleware tailored to their applications.',
-                version: '0.1.0',
+                version: '0.1.1',
                 status: 'stable',
                 category: 'Middleware',
                 compatibility: 'Phestus SDK',
@@ -115,7 +115,7 @@ const packageGroups: PackageGroup[] = [
             {
                 name: '@phestus/api-module',
                 description: 'Provides tools to define, manage, and handle API interfaces.',
-                version: '0.1.0',
+                version: '0.2.0',
                 status: 'stable',
                 category: 'API',
                 compatibility: 'Phestus SDK',
@@ -123,7 +123,7 @@ const packageGroups: PackageGroup[] = [
             {
                 name: '@phestus/api-client-module',
                 description: 'Provides typed client-side tooling for interacting with the API module.',
-                version: '0.1.0',
+                version: '0.2.0',
                 status: 'stable',
                 category: 'API',
                 compatibility: '@phestus/api-module',
@@ -134,6 +134,14 @@ const packageGroups: PackageGroup[] = [
                 version: '0.1.0',
                 status: 'stable',
                 category: 'Workers',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/vault-module',
+                description: 'Enables developers to dynamically connect and validate their secrets through Phestus while keeping their ennvironment variables and secrets secure.',
+                version: '0.1.0',
+                status: 'development',
+                category: 'Security',
                 compatibility: 'Phestus SDK',
             },
         ],
@@ -173,8 +181,8 @@ const packageGroups: PackageGroup[] = [
                 compatibility: 'Phestus service interface',
             },
             {
-                name: 'drizzle',
-                description: 'This is a service adapter that uses DrizzleORM under the hood allowing for deep integrations with a variety of SQL based DBs.',
+                name: 'postgresql',
+                description: 'This is a custom built service layer built to integrate with PostgreSQL directly. It comes with field, document, and request vlaidation. It has a custom built internal migration engine, and more. All powered via the Phestus Service layer.',
                 version: '0.1.0',
                 status: 'development',
                 category: 'Service Adapter',

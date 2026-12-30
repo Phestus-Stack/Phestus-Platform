@@ -1,4 +1,5 @@
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from "remark-gfm"
 
 type Props = {
     content: string
@@ -18,6 +19,7 @@ export function MarkdownContent({ content }: Props) {
     return (
         <div className="text-[16px] leading-7 text-[var(--theme-elevation-700)]">
             <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
                 components={{
                     h1: ({ children }) => {
                         const id = createHeadingId(children)
@@ -51,7 +53,7 @@ export function MarkdownContent({ content }: Props) {
 
                     h4: ({ children }) => {
                         const id = createHeadingId(children)
-                        
+
                         return (
                             <h4 className="mb-2 mt-6 text-base font-semibold text-[var(--theme-elevation-900)]" id={id}>
                                 {children}

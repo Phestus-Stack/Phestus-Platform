@@ -1,4 +1,4 @@
-import type { PhestusErrorCode } from "../errors";
+import type { PhestusServiceErrorCode } from "../errors";
 
 export interface PhestusBulkResult<T> {
     successful: T[];
@@ -11,7 +11,7 @@ export interface PhestusBulkResult<T> {
 
 export interface PhestusBulkFailure {
     index: number;
-    code: PhestusErrorCode;
+    code: PhestusServiceErrorCode;
     message: string;
 }
 

@@ -1,6 +1,6 @@
 const stats = [
     {
-        value: '11',
+        value: '12+',
         label: 'Core modules',
     },
     {

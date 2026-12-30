@@ -1,5 +1,5 @@
 import {
-    PhestusError,
+    PhestusServiceError,
     type PhestusSchema,
     type PhestusOperationContext,
 } from "../../types";
@@ -44,7 +44,7 @@ export class PhestusSchemaManager {
         this.validateDefinition(schema);
 
         if (this.registry.has(schema.slug)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "ALREADY_EXISTS",
                 `Collection "${schema.slug}" is already registered.`,
             );
@@ -69,7 +69,7 @@ export class PhestusSchemaManager {
 
         for (const schema of schemas) {
             if (this.registry.has(schema.slug)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "ALREADY_EXISTS",
                     `Collection "${schema.slug}" is already registered.`,
                 );
@@ -102,7 +102,7 @@ export class PhestusSchemaManager {
         this.validateDefinition(schema);
 
         if (!this.registry.has(schema.slug)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "NOT_FOUND",
                 `Collection "${schema.slug}" is not registered.`,
             );
@@ -129,7 +129,7 @@ export class PhestusSchemaManager {
 
         for (const schema of schemas) {
             if (!this.registry.has(schema.slug)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "NOT_FOUND",
                     `Collection "${schema.slug}" is not registered.`,
                 );
@@ -249,7 +249,7 @@ export class PhestusSchemaManager {
         // Validate the entire batch before modifying anything
         for (const collection of collections) {
             if (deleting.has(collection)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Collection "${collection}" appears more than once in the deletion batch.`,
                 );
@@ -304,7 +304,7 @@ export class PhestusSchemaManager {
             )
             .join("; ");
 
-        throw new PhestusError(
+        throw new PhestusServiceError(
             "CONFLICT",
             `Cannot delete collection "${collection}" because other collections depend on it: ${details}.`,
         );
@@ -319,7 +319,7 @@ export class PhestusSchemaManager {
         const result = PhestusSchemaSchema.safeParse(schema);
 
         if (!result.success) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 `Invalid schema definition for collection "${schema.slug}".`,
                 { cause: result.error },
@@ -334,7 +334,7 @@ export class PhestusSchemaManager {
             this.validateDefinition(schema);
 
             if (pending.has(schema.slug)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Collection "${schema.slug}" appears more than once in the schema batch.`,
                 );

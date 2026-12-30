@@ -1,6 +1,6 @@
 
 import {
-    PhestusError,
+    PhestusServiceError,
     type PhestusAppliedMigration,
     type PhestusMigration,
     type PhestusMigrationOptions,
@@ -149,7 +149,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
                 typeof migrationId !== "string" ||
                 migrationId.trim().length === 0
             ) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     "A valid migration ID is required for rollback.",
                 );
@@ -171,7 +171,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
                     );
 
                     if (!target) {
-                        throw new PhestusError(
+                        throw new PhestusServiceError(
                             "NOT_FOUND",
                             `Migration "${migrationId}" has not been applied and cannot be rolled back.`,
                         );
@@ -199,14 +199,14 @@ export class PhestusMigrationManager implements PhestusMigrationService {
                         const migration = definitions.get(record.id);
 
                         if (!migration) {
-                            throw new PhestusError(
+                            throw new PhestusServiceError(
                                 "NOT_FOUND",
                                 `Migration definition "${record.id}" is required to roll back "${migrationId}", but was not provided.`,
                             );
                         }
 
                         if (typeof migration.down !== "function") {
-                            throw new PhestusError(
+                            throw new PhestusServiceError(
                                 "UNSUPPORTED_OPERATION",
                                 `Migration "${record.id}" does not define a down() function and cannot be rolled back.`,
                             );
@@ -357,7 +357,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
                 this.getCleanupContext(context ?? {}),
             );
         } catch (releaseError) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "SERVICE_ERROR",
                 "Migration operation failed to release its lock.",
                 {
@@ -415,7 +415,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
             );
 
             if (outOfOrder) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Migration "${outOfOrder.id}" cannot be applied because its version is older than or equal to the latest applied migration "${latestApplied.id}".`,
                 );
@@ -498,7 +498,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
             this.throwIfAborted(operation.signal);
 
             if (!migration.down) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "UNSUPPORTED_OPERATION",
                     `Migration "${migration.id}" does not define a down() function.`,
                 );
@@ -558,7 +558,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
                 !this.capabilities.transactionalMigrations
             )
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "UNSUPPORTED_OPERATION",
                 "Transactional migrations are not supported by this provider.",
             );
@@ -568,7 +568,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
             options.target &&
             !this.validator.isValidTimestamp(options.target)
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 `Invalid migration target "${options.target}". Expected YYYYMMDDHHmmss.`,
             );
@@ -585,7 +585,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
             applied.some(migration => migration.version === target);
 
         if (!exists) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "NOT_FOUND",
                 `Migration target "${target}" was not found.`,
             );
@@ -622,7 +622,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
             throw signal.reason;
         }
 
-        throw new PhestusError(
+        throw new PhestusServiceError(
             "SERVICE_ERROR",
             "Migration operation was aborted.",
         );
@@ -661,7 +661,7 @@ export class PhestusMigrationManager implements PhestusMigrationService {
         code: string;
         message: string;
     } {
-        if (error instanceof PhestusError) {
+        if (error instanceof PhestusServiceError) {
             return {
                 code: error.code,
                 message: error.message,

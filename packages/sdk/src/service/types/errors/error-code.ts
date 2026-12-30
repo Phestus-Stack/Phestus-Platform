@@ -1,4 +1,4 @@
-export type PhestusErrorCode =
+export type PhestusServiceErrorCode =
     | "VALIDATION_ERROR"
     | "NOT_FOUND"
     | "ALREADY_EXISTS"

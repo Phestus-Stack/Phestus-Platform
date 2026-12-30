@@ -62,6 +62,11 @@ const sections = [
         href: '/docs/cache/introduction',
     },
     {
+        title: 'Vault',
+        description: 'Understanding how Phestus handles your secrets securely and elegantly.',
+        href: '/docs/vault/introduction',
+    },
+    {
         title: 'Concepts',
         description: 'Explore core Phestus concepts.',
         href: '/docs/concepts/internal-communication',

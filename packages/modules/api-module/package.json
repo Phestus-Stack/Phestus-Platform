@@ -1,6 +1,6 @@
 {
   "name": "@phestus/api-module",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": false,
   "description": "The API module for Phestus, providing API endpoint registration and request handling for modular applications.",
   "license": "MIT",
@@ -41,6 +41,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@phestus/middleware-module": "^0.1.1",
     "@phestus/sdk": "workspace:*"
   },
   "devDependencies": {

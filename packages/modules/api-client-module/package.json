@@ -1,6 +1,6 @@
 {
   "name": "@phestus/api-client-module",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": false,
   "description": "The API client module for Phestus, providing client-side utilities for interacting with APIs exposed by Phestus applications.",
   "license": "MIT",
@@ -42,8 +42,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@phestus/sdk": "workspace:*",
-    "@phestus/api-module": "workspace:*"
+    "@phestus/sdk": "workspace:*"
   },
   "devDependencies": {
     "tslib": "2.8.1",

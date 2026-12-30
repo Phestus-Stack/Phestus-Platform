@@ -9,3 +9,5 @@ export * from './queue/index'
 export * from "./service/index"
 export * from "./types"
 export * from "./worker"
+export * from "./api"
+export * from "./error"

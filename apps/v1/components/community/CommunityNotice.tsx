@@ -1,11 +1,12 @@
 type CommunityNoticeProps = {
-    title: string
-    description: string
+    data: {
+        title: string
+        paragraphs: string[]
+    }
 }
 
 export function CommunityNotice({
-    title,
-    description,
+    data,
 }: CommunityNoticeProps) {
     return (
         <section className="border-y border-[var(--theme-elevation-150)]">
@@ -16,12 +17,16 @@ export function CommunityNotice({
                     </p>
 
                     <h2 className="mt-3 text-2xl font-semibold">
-                        {title}
+                        {data.title}
                     </h2>
 
-                    <p className="mt-4 leading-7 opacity-65">
-                        {description}
-                    </p>
+                    <div className="mt-4 space-y-4 leading-7 opacity-65">
+                        {data.paragraphs.map((paragraph, index) => (
+                            <p key={index}>
+                                {paragraph}
+                            </p>
+                        ))}
+                    </div>
                 </div>
             </div>
         </section>

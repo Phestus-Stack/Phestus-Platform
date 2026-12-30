@@ -16,7 +16,7 @@ export default function CTA() {
 
                     <div className="mt-8">
                         <Link
-                            href="/docs/getting-started"
+                            href="/docs/getting-started/introduction"
                             className="inline-flex rounded-[var(--style-radius-m)] bg-white px-5 py-3 text-sm font-medium text-[var(--theme-elevation-900)] transition hover:bg-[var(--color-base-100)]"
                         >
                             Get started

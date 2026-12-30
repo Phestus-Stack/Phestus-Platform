@@ -1,16 +1,16 @@
 import type {
-    PhestusErrorCode,
+    PhestusServiceErrorCode,
 } from "./error-code";
 
-export class PhestusError extends Error {
+export class PhestusServiceError extends Error {
     constructor(
-        public readonly code: PhestusErrorCode,
+        public readonly code: PhestusServiceErrorCode,
         message: string,
         options?: ErrorOptions,
     ) {
         super(message, options);
 
-        this.name = "PhestusError";
+        this.name = "PhestusServiceError";
 
         Object.setPrototypeOf(
             this,

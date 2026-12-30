@@ -1,5 +1,5 @@
 import {
-    PhestusError,
+    PhestusServiceError,
     type PhestusAppliedMigration,
     type PhestusMigration,
 } from "../../types";
@@ -18,7 +18,7 @@ export class PhestusMigrationValidator {
         migrations: PhestusMigration[],
     ): void {
         if (!Array.isArray(migrations)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 "Migration definitions must be an array.",
             );
@@ -31,14 +31,14 @@ export class PhestusMigrationValidator {
             this.validateDefinition(migration);
 
             if (ids.has(migration.id)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Duplicate migration ID "${migration.id}".`,
                 );
             }
 
             if (versions.has(migration.version)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Duplicate migration version "${migration.version}".`,
                 );
@@ -57,7 +57,7 @@ export class PhestusMigrationValidator {
         migration: PhestusMigration,
     ): void {
         if (!migration || typeof migration !== "object") {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 "Invalid migration definition.",
             );
@@ -68,14 +68,14 @@ export class PhestusMigrationValidator {
         this.validateString(migration.checksum, "Migration checksum");
 
         if (!this.isValidTimestamp(migration.version)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 `Migration "${migration.id}" has an invalid version. Expected a valid UTC timestamp in YYYYMMDDHHmmss format.`,
             );
         }
 
         if (typeof migration.up !== "function") {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 `Migration "${migration.id}" must define an up() function.`,
             );
@@ -85,7 +85,7 @@ export class PhestusMigrationValidator {
             migration.down !== undefined &&
             typeof migration.down !== "function"
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 `Migration "${migration.id}" has an invalid down() function.`,
             );
@@ -100,7 +100,7 @@ export class PhestusMigrationValidator {
         applied: PhestusAppliedMigration[],
     ): void {
         if (!Array.isArray(applied)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 "Applied migration history must be an array.",
             );
@@ -111,7 +111,7 @@ export class PhestusMigrationValidator {
 
         for (const migration of applied) {
             if (!migration || typeof migration !== "object") {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     "Invalid applied migration record.",
                 );
@@ -122,7 +122,7 @@ export class PhestusMigrationValidator {
             this.validateString(migration.checksum, "Applied migration checksum");
 
             if (!this.isValidTimestamp(migration.version)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     `Applied migration "${migration.id}" has an invalid version.`,
                 );
@@ -132,7 +132,7 @@ export class PhestusMigrationValidator {
                 !(migration.appliedAt instanceof Date) ||
                 !Number.isFinite(migration.appliedAt.getTime())
             ) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     `Applied migration "${migration.id}" has an invalid appliedAt date.`,
                 );
@@ -142,21 +142,21 @@ export class PhestusMigrationValidator {
                 !Number.isFinite(migration.executionTime) ||
                 migration.executionTime < 0
             ) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     `Applied migration "${migration.id}" has an invalid execution time.`,
                 );
             }
 
             if (ids.has(migration.id)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Migration history contains duplicate ID "${migration.id}".`,
                 );
             }
 
             if (versions.has(migration.version)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Migration history contains duplicate version "${migration.version}".`,
                 );
@@ -200,7 +200,7 @@ export class PhestusMigrationValidator {
 
                 // The version still exists, but its ID has changed.
                 if (versionMatch) {
-                    throw new PhestusError(
+                    throw new PhestusServiceError(
                         "CONFLICT",
                         `Applied migration "${record.id}" has been renamed to "${versionMatch.id}". Migration IDs cannot change after application.`,
                     );
@@ -211,14 +211,14 @@ export class PhestusMigrationValidator {
             }
 
             if (migration.version !== record.version) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Migration "${record.id}" has changed its version since it was applied.`,
                 );
             }
 
             if (migration.checksum !== record.checksum) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Migration "${record.id}" has been modified since it was applied. Its checksum no longer matches.`,
                 );
@@ -285,7 +285,7 @@ export class PhestusMigrationValidator {
             typeof value !== "string" ||
             value.trim().length === 0
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 `${label} must be a non-empty string.`,
             );

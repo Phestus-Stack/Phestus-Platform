@@ -1,6 +1,6 @@
 
 import {
-    PhestusError,
+    PhestusServiceError,
     type PhestusSchema,
 } from "../../types";
 
@@ -31,7 +31,7 @@ export class PhestusSchemaRegistry {
             const validation = PhestusSchemaSchema.safeParse(schema);
 
             if (!validation.success) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     `Invalid schema definition for collection "${schema.slug}".`,
                     { cause: validation.error },
@@ -42,7 +42,7 @@ export class PhestusSchemaRegistry {
                 this.schemas.has(schema.slug) ||
                 pending.has(schema.slug)
             ) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "ALREADY_EXISTS",
                     `Collection "${schema.slug}" is already registered.`,
                 );
@@ -74,7 +74,7 @@ export class PhestusSchemaRegistry {
             const validation = PhestusSchemaSchema.safeParse(schema);
 
             if (!validation.success) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     `Invalid schema definition for collection "${schema.slug}".`,
                     { cause: validation.error },
@@ -82,14 +82,14 @@ export class PhestusSchemaRegistry {
             }
 
             if (!this.schemas.has(schema.slug)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "NOT_FOUND",
                     `Collection "${schema.slug}" is not registered.`,
                 );
             }
 
             if (pending.has(schema.slug)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Collection "${schema.slug}" appears more than once in the update batch.`,
                 );
@@ -111,7 +111,7 @@ export class PhestusSchemaRegistry {
 
     remove(slug: string): void {
         if (!this.schemas.delete(slug)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "NOT_FOUND",
                 `Collection "${slug}" is not registered.`,
             );
@@ -127,7 +127,7 @@ export class PhestusSchemaRegistry {
                 !this.schemas.has(slug) ||
                 pending.has(slug)
             ) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "NOT_FOUND",
                     `Collection "${slug}" is not registered.`,
                 );
@@ -174,7 +174,7 @@ export class PhestusSchemaRegistry {
         const schema = this.schemas.get(collection);
 
         if (!schema) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "NOT_FOUND",
                 `Collection "${collection}" is not registered.`,
             );

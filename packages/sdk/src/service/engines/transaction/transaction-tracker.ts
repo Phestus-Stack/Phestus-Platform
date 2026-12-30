@@ -1,5 +1,5 @@
 
-import { PhestusError } from "../../types";
+import { PhestusServiceError } from "../../types";
 import type { PhestusTransactionHandle } from "../../types/transactions";
 
 import {
@@ -52,7 +52,7 @@ export class PhestusTransactionTracker {
         this.assertHandle(transaction);
 
         if (this.transactions.has(transaction)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 "Transaction is already being tracked.",
             );
@@ -83,14 +83,14 @@ export class PhestusTransactionTracker {
         const record = this.requireRecord(transaction);
 
         if (!canTransitionTransaction(record.state, next)) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "INTERNAL_ERROR",
                 `Invalid transaction state transition: ${record.state} -> ${next}.`,
             );
         }
 
         if (next === "committing" && record.rollbackOnly) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 "Transaction is marked for rollback and cannot be committed.",
             );
@@ -105,14 +105,14 @@ export class PhestusTransactionTracker {
         const record = this.requireRecord(transaction);
 
         if (record.state !== "active") {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 `Transaction is not active. Current state: ${record.state}.`,
             );
         }
 
         if (record.rollbackOnly) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 "Transaction is marked for rollback and cannot accept further operations.",
             );
@@ -129,7 +129,7 @@ export class PhestusTransactionTracker {
         const record = this.requireRecord(transaction);
 
         if (record.state !== "active") {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 "Cannot mark an inactive transaction for rollback.",
             );
@@ -158,7 +158,7 @@ export class PhestusTransactionTracker {
 
         if (parentToken === null) {
             if (record.rootNestedExecuting) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     "Concurrent nested transactions are not supported.",
                 );
@@ -169,14 +169,14 @@ export class PhestusTransactionTracker {
             const parent = record.nestedExecutions.get(parentToken);
 
             if (!parent) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     "Parent nested execution is no longer active.",
                 );
             }
 
             if (parent.childExecuting) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     "Concurrent nested transactions are not supported.",
                 );
@@ -205,14 +205,14 @@ export class PhestusTransactionTracker {
         const execution = record.nestedExecutions.get(token);
 
         if (!execution) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 "Nested execution is not active.",
             );
         }
 
         if (execution.childExecuting) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 "Cannot end a nested execution while its child is active.",
             );
@@ -254,7 +254,7 @@ export class PhestusTransactionTracker {
         const record = this.getRecord(transaction);
 
         if (!record) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "CONFLICT",
                 "Transaction is not registered with this manager.",
             );
@@ -270,7 +270,7 @@ export class PhestusTransactionTracker {
             typeof transaction !== "object" ||
             transaction === null
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "INTERNAL_ERROR",
                 "Provider returned an invalid transaction handle.",
             );

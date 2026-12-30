@@ -1,6 +1,6 @@
 
 import {
-    PhestusError,
+    PhestusServiceError,
     type PhestusTransactionContext,
     type PhestusTransactionHandle,
     type PhestusServiceCapabilities,
@@ -52,7 +52,7 @@ export class PhestusTransactionManager
         options: PhestusTransactionOptions = {},
     ): Promise<T> {
         if (typeof callback !== "function") {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 "A transaction callback is required.",
             );
@@ -136,7 +136,7 @@ export class PhestusTransactionManager
 
             // Prevent committing after an unrecoverable nested failure.
             if (this.tracker.isRollbackOnly(transaction)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     "Transaction is marked for rollback and cannot be committed.",
                 );
@@ -171,7 +171,7 @@ export class PhestusTransactionManager
                         "unknown",
                     );
 
-                    failure = new PhestusError(
+                    failure = new PhestusServiceError(
                         "SERVICE_ERROR",
                         "Transaction commit failed. The final database outcome is unknown.",
                         {
@@ -208,7 +208,7 @@ export class PhestusTransactionManager
                             "unknown",
                         );
 
-                        failure = new PhestusError(
+                        failure = new PhestusServiceError(
                             "SERVICE_ERROR",
                             "Transaction failed and rollback also failed. The final database outcome is unknown.",
                             {
@@ -248,7 +248,7 @@ export class PhestusTransactionManager
 
                     failed = true;
 
-                    failure = new PhestusError(
+                    failure = new PhestusServiceError(
                         "SERVICE_ERROR",
                         "Transaction resource cleanup failed.",
                         {
@@ -348,7 +348,7 @@ export class PhestusTransactionManager
                     // this nested transaction error.
                     this.tracker.markRollbackOnly(transaction);
 
-                    throw new PhestusError(
+                    throw new PhestusServiceError(
                         "SERVICE_ERROR",
                         "Nested transaction failed and savepoint rollback also failed. The root transaction must be rolled back.",
                         {
@@ -382,7 +382,7 @@ export class PhestusTransactionManager
 
     private assertTransactionsSupported(): void {
         if (!this.capabilities.transactions) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "UNSUPPORTED_OPERATION",
                 "Transactions are not supported by this provider.",
             );
@@ -398,7 +398,7 @@ export class PhestusTransactionManager
             !this.provider.releaseSavepoint ||
             !this.provider.rollbackToSavepoint
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "UNSUPPORTED_OPERATION",
                 "Nested transactions are not supported by this provider.",
             );
@@ -416,7 +416,7 @@ export class PhestusTransactionManager
             options.timeout !== undefined &&
             (!Number.isFinite(options.timeout) || options.timeout <= 0)
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 "Transaction timeout must be a positive finite number.",
             );
@@ -431,7 +431,7 @@ export class PhestusTransactionManager
                 "serializable",
             ].includes(options.isolation)
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "VALIDATION_ERROR",
                 "Invalid transaction isolation level.",
             );
@@ -445,7 +445,7 @@ export class PhestusTransactionManager
             options.isolation !== undefined ||
             options.readOnly !== undefined
         ) {
-            throw new PhestusError(
+            throw new PhestusServiceError(
                 "UNSUPPORTED_OPERATION",
                 "Isolation and read-only settings must be configured on the root transaction.",
             );
@@ -516,7 +516,7 @@ export class PhestusTransactionManager
         if (timeout !== undefined) {
             timer = setTimeout(() => {
                 abort(
-                    new PhestusError(
+                    new PhestusServiceError(
                         "SERVICE_ERROR",
                         "Transaction timed out.",
                     ),
@@ -536,7 +536,7 @@ export class PhestusTransactionManager
                     throw reason;
                 }
 
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "SERVICE_ERROR",
                     "Transaction was aborted.",
                 );

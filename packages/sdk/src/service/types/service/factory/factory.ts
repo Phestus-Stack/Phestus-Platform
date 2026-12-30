@@ -4,7 +4,7 @@ import type { PhestusLifecycleState, PhestusService, PhestusServiceMetadata } fr
 import { PhestusDataManager, PhestusHealthServiceEngine, PhestusMigrationManager, PhestusQueryValidatorEngine, PhestusSchemaManager, PhestusSchemaRegistry, PhestusSchemaResolver, PhestusTransactionManager } from "../../../engines";
 import { PhestusFieldValidatorEngine } from "../../../engines/field/field-validator-engine";
 import { PhestusDocumentValidatorEngine } from "../../../engines/document/document-validator";
-import { PhestusError } from "../../errors";
+import { PhestusServiceError } from "../../errors";
 
 // --------------------------------------------------
 // Service Factory
@@ -91,7 +91,7 @@ export function createPhestusService(
             }
 
             if (lifecycle !== "created") {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "SERVICE_ERROR",
                     `Cannot initialize service while lifecycle state is "${lifecycle}".`,
                 );
@@ -119,7 +119,7 @@ export function createPhestusService(
             }
 
             if (lifecycle !== "initialized") {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "SERVICE_ERROR",
                     `Cannot shut down service while lifecycle state is "${lifecycle}".`,
                 );

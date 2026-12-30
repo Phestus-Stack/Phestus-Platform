@@ -9,7 +9,7 @@ export type AnnouncementType =
 export const announcementData = {
     enabled: true,
     type: 'info' as AnnouncementType,
-    message: 'Phestus v0.1 is just weeks away from being released! Explore the latest modules and documentation.',
+    message: 'Phestus is actively under development. Although many packages are already available to install and use, APIs, features, and interfaces may change as the ecosystem continues to evolve. Please keep this in mind when using Phestus in production.',
     link: {
         label: 'Learn more',
         href: '/docs',
@@ -79,6 +79,11 @@ export const ecosystemData = {
             slug: '@phestus/worker-module',
             description: 'Enables developers to build a distributed backend, handle servers, and load balancing.'
         },
+        {
+            name: 'Vault',
+            slug: '@phestus/vault-module',
+            description: 'Provides developers a simple and elegant way to manage secrets independent of their secret keeping methods.'
+        },
     ],
     providers: [
         {
@@ -101,9 +106,9 @@ export const ecosystemData = {
             description: 'A service adapter that is built for in memory usage which allows for convenient testing and fast implementation',
         },
         {
-            name: 'DrizzleORM',
-            slug: '@phestus/drizzleORM',
-            description: 'This service adapter utilizes DrizzleORM underneath the hood allowing for deep integrations with a wide variety of SQL based DMBSs.',
+            name: 'PostgreSQL',
+            slug: '@phestus/postgresql',
+            description: 'The Phestus PostgreSQL adapter is a complete ORM designed to make working with PostgreSQL secure, efficent, reliable, and typesafe.',
         },
         {
             name: 'Custom Service',
@@ -120,8 +125,16 @@ export const communityData = {
         description: 'Phestus is an evolving open platform. Explore the project, contribute ideas, build integrations, and share what you create.',
     },
     notice: {
-        title: 'Built with the assistance of AI',
-        description: 'Phestus has been developed with the assistance of artificial intelligence throughout its design, development, documentation, and experimentation. AI is treated as a development tool alongside traditional engineering practices.',
+        title: 'Built with the Assistance of AI',
+        paragraphs: [
+            'Phestus has been developed with the assistance of artificial intelligence throughout its design, development, documentation, and experimentation. AI is used as a development tool alongside traditional engineering practices, helping with system architecture, problem-solving, code generation, research, and technical validation.',
+
+            'AI has also allowed me to explore ideas, tackle complex engineering challenges, and implement solutions that might otherwise have been beyond my current technical abilities. However, AI-generated output is not treated as inherently correct. All generated code and proposed solutions are subject to review, testing, and evaluation before being incorporated into the project.',
+
+            'I recognize that the use of AI in software development is a subject of differing opinions, and that some developers may prefer projects built entirely without AI assistance. I respect that perspective.',
+
+            'I\'m making this disclosure so that anyone considering using, contributing to, or building with Phestus can make an informed decision. I believe transparency about the tools and processes behind a project is important, and I would rather be upfront about AI\'s involvement than leave room for assumptions.',
+        ],
     },
     involvement: [
         {

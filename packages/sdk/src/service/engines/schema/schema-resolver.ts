@@ -1,6 +1,6 @@
 
 import {
-    PhestusError,
+    PhestusServiceError,
     type PhestusSchema,
     type PhestusSchemaField,
     type PhestusRelationshipField,
@@ -56,7 +56,7 @@ export class PhestusSchemaResolver {
         // Incoming schemas replace existing definitions.
         for (const schema of schemas) {
             if (pending.has(schema.slug)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Collection "${schema.slug}" appears more than once in the validation batch.`,
                 );
@@ -83,7 +83,7 @@ export class PhestusSchemaResolver {
                 const target = available.get(targetCollection);
 
                 if (!target) {
-                    throw new PhestusError(
+                    throw new PhestusServiceError(
                         "VALIDATION_ERROR",
                         `Invalid relationship at "${relationship.path.join(".")}". Collection "${targetCollection}" does not exist.`,
                     );
@@ -96,14 +96,14 @@ export class PhestusSchemaResolver {
                     const referencedField = target.fields[targetField];
 
                     if (!referencedField) {
-                        throw new PhestusError(
+                        throw new PhestusServiceError(
                             "VALIDATION_ERROR",
                             `Invalid relationship at "${relationship.path.join(".")}". Field "${targetField}" does not exist in collection "${target.slug}".`,
                         );
                     }
 
                     if (!referencedField.unique) {
-                        throw new PhestusError(
+                        throw new PhestusServiceError(
                             "VALIDATION_ERROR",
                             `Invalid relationship at "${relationship.path.join(".")}". Field "${targetField}" in collection "${target.slug}" must be unique.`,
                         );
@@ -268,7 +268,7 @@ export class PhestusSchemaResolver {
 
         for (const field of reservedFields) {
             if (Object.hasOwn(schema.fields, field)) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "VALIDATION_ERROR",
                     `Field "${field}" is reserved and cannot be defined in collection "${schema.slug}".`,
                 );

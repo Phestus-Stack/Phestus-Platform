@@ -11,10 +11,7 @@ export default function CommunityPage() {
     return (
         <>
             <PageHero data={communityData.hero} />
-            <CommunityNotice
-                title={communityData.notice.title}
-                description={communityData.notice.description}
-            />
+            <CommunityNotice data={communityData.notice} />
             <InvolvementSection items={communityData.involvement} />
             <ProjectHighlights projects={communityData.projects} />
         </>

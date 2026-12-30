@@ -15,7 +15,7 @@ export class MiddlewareModule implements PhestusModule, MiddlewareRegistry {
     manifest = {
         slug: "middleware",
         name: "Middleware Module",
-        version: "0.1.0",
+        version: "0.1.1",
     };
 
     private middleware: Middleware[] = [];
@@ -34,12 +34,17 @@ export class MiddlewareModule implements PhestusModule, MiddlewareRegistry {
         middleware?: MiddlewareOptions[],
     ): Promise<MiddlewareResponse> {
         const middlewareList = middleware ?? [];
+        const registered = this.getMiddleware();
 
         let index = -1;
 
-        const dispatch = async (position: number): Promise<MiddlewareResponse> => {
+        const dispatch = async (
+            position: number,
+        ): Promise<MiddlewareResponse> => {
             if (position <= index) {
-                throw new Error('Middleware called next() multiple times');
+                throw new Error(
+                    "Middleware called next() multiple times",
+                );
             }
 
             index = position;
@@ -50,12 +55,14 @@ export class MiddlewareModule implements PhestusModule, MiddlewareRegistry {
                 return handler();
             }
 
-            const middleware = this.getMiddleware().find(
+            const middleware = registered.find(
                 item => item.name === config.name,
             );
 
             if (!middleware) {
-                throw new Error(`Middleware '${config.name}' is not registered`);
+                throw new Error(
+                    `Middleware '${config.name}' is not registered`,
+                );
             }
 
             return middleware.handle(

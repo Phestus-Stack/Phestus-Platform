@@ -6,7 +6,7 @@ import {
     type PhestusCreateInput,
     type PhestusDataService,
     type PhestusDocument,
-    PhestusError,
+    PhestusServiceError,
     type PhestusOperationOptions,
     type PhestusQuery,
     PhestusServiceCapabilities,
@@ -228,7 +228,7 @@ export class PhestusDataManager {
                 !this.capabilities.versioning ||
                 !this.capabilities.optimisticConcurrency
             ) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "UNSUPPORTED_OPERATION",
                     `Optimistic concurrency is not supported for collection "${collection}".`,
                 );
@@ -251,14 +251,14 @@ export class PhestusDataManager {
         // The provider must still enforce this atomically.
         if (options?.concurrency) {
             if (current._version === undefined) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "INTERNAL_ERROR",
                     `Document "${id}" in collection "${collection}" is missing its version.`,
                 );
             }
 
             if (current._version !== options.concurrency.expectedVersion) {
-                throw new PhestusError(
+                throw new PhestusServiceError(
                     "CONFLICT",
                     `Document "${id}" has changed since it was last retrieved.`,
                 );
@@ -322,7 +322,7 @@ export class PhestusDataManager {
             })
             .join("; ");
 
-        throw new PhestusError(
+        throw new PhestusServiceError(
             "VALIDATION_ERROR",
             `${operation} validation failed. ${details}`,
             {

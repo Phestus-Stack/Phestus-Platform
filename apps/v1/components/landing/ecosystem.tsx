@@ -9,7 +9,7 @@ const ecosystem = [
         number: '02',
         title: 'Providers',
         description: 'Implement module capabilities using a specific backend or technology.',
-        example: 'Redis, BullMQ, Stripe, ORMs, PayloadCMS',
+        example: 'Redis, BullMQ, PostgreSQL',
     },
     {
         number: '03',
@@ -21,7 +21,7 @@ const ecosystem = [
         number: '04',
         title: 'Service Adapters',
         description: 'Connect Phestus to the underlying services that power your application.',
-        example: 'Payload, Sanity, PostgreSQL, and more',
+        example: 'PostgreSQL',
     },
 ]
 
