@@ -13,6 +13,10 @@ type ServiceAdapterSectionProps = {
 export function ServiceAdapterSection({
     adapters,
 }: ServiceAdapterSectionProps) {
+    const sortedAdapters = adapters.toSorted((a, b) =>
+        a.name.localeCompare(b.name)
+    )
+
     return (
         <section className="py-20">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -31,7 +35,7 @@ export function ServiceAdapterSection({
                 </div>
 
                 <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {adapters.map((adapter) => (
+                    {sortedAdapters.map((adapter) => (
                         <EcosystemCard
                             key={adapter.slug}
                             name={adapter.name}

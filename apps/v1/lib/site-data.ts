@@ -16,6 +16,203 @@ export const announcementData = {
     },
 }
 
+export type PackageStatus = 'stable' | 'development' | 'deprecated'
+
+export type PackageEntry = {
+    name: string
+    description: string
+    version: string
+    status: PackageStatus
+    category: string
+    recommended?: boolean
+    compatibility?: string
+}
+
+export type PackageGroup = {
+    title: string
+    description: string
+    packages: PackageEntry[]
+}
+
+export const packageGroups: PackageGroup[] = [
+    {
+        title: 'Foundation',
+        description: 'The core packages that establish the architecture and power the Phestus ecosystem.',
+        packages: [
+            {
+                name: '@phestus/sdk',
+                description: 'Defines the shared types, interfaces, contracts, and utilities used throughout Phestus.',
+                version: '0.2.0',
+                status: 'stable',
+                category: 'Foundation',
+                compatibility: 'N/A',
+            },
+            {
+                name: '@phestus/core',
+                description: 'Manages application composition, dependency resolution, component lifecycles, and runtime state.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Foundation',
+                compatibility: 'Phestus SDK',
+            },
+        ],
+    },
+    {
+        title: 'Modules',
+        description: 'Composable capabilities that provide standardized interfaces for building application backends.',
+        packages: [
+            {
+                name: '@phestus/event-module',
+                description: 'Provides a standardized event system for publishing, subscribing to, and handling application events.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Events',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/queue-module',
+                description: 'Defines interfaces for managing queues and processing asynchronous workloads.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Queues',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/job-module',
+                description: 'Defines standardized interfaces for creating, managing, and executing background jobs.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Jobs',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/cron-module',
+                description: 'Provides scheduling capabilities for defining and managing recurring tasks.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Scheduling',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/cache-module',
+                description: 'Defines a unified interface for storing, retrieving, and managing cached data.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Caching',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/workflow-module',
+                description: 'Defines reusable workflows that coordinate events, jobs, and asynchronous operations.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Workflows',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/auth-module',
+                description: 'Provides authentication, authorization, and access control capabilities for applications.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Security',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/middleware-module',
+                description: 'Defines a flexible middleware system for intercepting, processing, and extending application requests.',
+                version: '0.1.1',
+                status: 'stable',
+                category: 'Middleware',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/api-module',
+                description: 'Provides standardized interfaces for defining, managing, and executing API endpoints and handlers.',
+                version: '0.2.0',
+                status: 'stable',
+                category: 'API',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/api-client-module',
+                description: 'Provides typed client-side interfaces and tooling for interacting with APIs.',
+                version: '0.2.0',
+                status: 'stable',
+                category: 'API',
+                compatibility: '@phestus/api-module',
+            },
+            {
+                name: '@phestus/worker-module',
+                description: 'Defines interfaces for distributed workload processing, worker management, and load balancing.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Workers',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/vault-module',
+                description: 'Provides a unified interface for accessing, managing, and validating application secrets.',
+                version: '0.1.0',
+                status: 'development',
+                category: 'Security',
+                compatibility: 'Phestus SDK',
+            },
+            {
+                name: '@phestus/storage-module',
+                description: 'Defines standardized interfaces for file operations, storage management, and provider integration.',
+                version: '0.1.0',
+                status: 'development',
+                category: 'Storage',
+                compatibility: 'Phestus SDK',
+            },
+        ],
+    },
+    {
+        title: 'Providers',
+        description: 'Technology-specific implementations that bring module capabilities to life.',
+        packages: [
+            {
+                name: '@phestus/bullmq',
+                description: 'Integrates BullMQ as a queue provider for processing and managing asynchronous workloads.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Queue Provider',
+                compatibility: '@phestus/queue-module',
+            },
+            {
+                name: '@phestus/express-api',
+                description: 'Connects the Phestus API module to Express.js for handling and serving HTTP endpoints.',
+                version: '0.2.0',
+                status: 'development',
+                category: 'API Provider',
+                compatibility: '@phestus/api-module',
+            },
+        ],
+    },
+    {
+        title: 'Service Adapters',
+        description: 'Service implementations that provide the underlying data operations and infrastructure capabilities required by applications.',
+        packages: [
+            {
+                name: 'in-memory',
+                description: 'An in-memory service implementation designed for lightweight development, testing, and rapid prototyping.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Service Adapter',
+                compatibility: 'Phestus service interface',
+            },
+            {
+                name: 'postgresql',
+                description: 'A PostgreSQL-backed service implementation featuring schema management, document validation, query execution, and integrated migrations.',
+                version: '0.1.0',
+                status: 'development',
+                category: 'Service Adapter',
+                compatibility: 'Phestus service interface',
+            },
+        ],
+    },
+]
+
 export const ecosystemData = {
     hero: {
         eyebrow: 'Ecosystem',
@@ -27,62 +224,67 @@ export const ecosystemData = {
         {
             name: 'Event',
             slug: '@phestus/event-module',
-            description: 'Provides an event bus for publishing and subscribing to application events.',
+            description: 'Provides an event-driven communication system for publishing and subscribing to application events.',
         },
         {
             name: 'Queue',
             slug: '@phestus/queue-module',
-            description: 'Defines queue capabilities for processing asynchronous work.',
+            description: 'Defines standardized interfaces for managing and processing asynchronous workloads.',
         },
         {
             name: 'Job',
             slug: '@phestus/job-module',
-            description: 'Provides a foundation for defining and executing background jobs.',
+            description: 'Provides standardized interfaces for defining and executing background jobs.',
         },
         {
             name: 'Cron',
             slug: '@phestus/cron-module',
-            description: 'Provides a foundation for defining and executing background jobs.',
+            description: 'Enables scheduling and execution of recurring tasks.',
         },
         {
             name: 'Cache',
             slug: '@phestus/cache-module',
-            description: 'Allows developers to implement caching natively.'
+            description: 'Provides standardized caching capabilities through interchangeable providers.',
         },
         {
             name: 'Workflow',
             slug: '@phestus/workflow-module',
-            description: 'Connects events, jobs, and queues into reusable workflows.',
+            description: 'Coordinates events, jobs, and queues into structured, reusable workflows.',
         },
         {
             name: 'Auth',
             slug: '@phestus/auth-module',
-            description: 'Provides auth and access control capabilities for applications.',
+            description: 'Provides authentication and access control capabilities for applications.',
         },
         {
             name: 'Middleware',
             slug: '@phestus/middleware-module',
-            description: 'Allows you to build dynamic and powerful middleware custom suited for your application and needs.',
+            description: 'Enables the creation and management of customizable application middleware.',
         },
         {
             name: 'API',
             slug: '@phestus/api-module',
-            description: 'Provides the ability to define, manage, and curate the creation of an API interface and handler.'
+            description: 'Provides standardized interfaces for defining and managing API endpoints and handlers.',
         },
         {
             name: 'API Client',
             slug: '@phestus/api-client-module',
-            description: 'Provides developers the ability to interact with the API Module from the client side using custom typed tooling.'
+            description: 'Provides typed client-side tooling for interacting with APIs.',
         },
         {
             name: 'Worker',
             slug: '@phestus/worker-module',
-            description: 'Enables developers to build a distributed backend, handle servers, and load balancing.'
+            description: 'Provides capabilities for distributed processing, worker management, and load balancing.',
         },
         {
             name: 'Vault',
             slug: '@phestus/vault-module',
-            description: 'Provides developers a simple and elegant way to manage secrets independent of their secret keeping methods.'
+            description: 'Provides a unified interface for managing application secrets through interchangeable providers.',
+        },
+        {
+            name: 'Storage',
+            slug: '@phestus/storage-module',
+            description: 'Defines standardized interfaces for file management, storage operations, and storage providers.',
         },
     ],
     providers: [

@@ -11,6 +11,10 @@ type ModuleSectionProps = {
 }
 
 export function ModuleSection({ modules }: ModuleSectionProps) {
+    const sortedModules = modules.toSorted((a, b) =>
+        a.name.localeCompare(b.name)
+    )
+
     return (
         <section className="py-20">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -30,7 +34,7 @@ export function ModuleSection({ modules }: ModuleSectionProps) {
                 </div>
 
                 <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {modules.map((module) => (
+                    {sortedModules.map((module) => (
                         <EcosystemCard
                             key={module.slug}
                             name={module.name}

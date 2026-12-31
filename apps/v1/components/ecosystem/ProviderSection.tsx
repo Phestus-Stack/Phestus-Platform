@@ -12,6 +12,10 @@ type ProviderSectionProps = {
 }
 
 export function ProviderSection({ providers }: ProviderSectionProps) {
+    const sortedProviders = providers.toSorted((a, b) =>
+        a.name.localeCompare(b.name)
+    )
+    
     return (
         <section className="border-y border-[var(--theme-elevation-150)] py-20">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -31,7 +35,7 @@ export function ProviderSection({ providers }: ProviderSectionProps) {
                 </div>
 
                 <div className="mt-10 grid gap-4 md:grid-cols-2">
-                    {providers.map((provider) => (
+                    {sortedProviders.map((provider) => (
                         <EcosystemCard
                             key={provider.slug}
                             name={provider.name}

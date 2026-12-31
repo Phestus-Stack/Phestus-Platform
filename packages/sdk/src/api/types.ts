@@ -8,16 +8,19 @@ export type PhestusApiMethod =
 export interface PhestusApiEndpoint<
     TInput = void,
     TOutput = void,
+    TParams = void,
+    TQuery = void
 > {
     method: PhestusApiMethod;
     path: string;
 
-    headers?: Record<string, string>;
-    query?: boolean;
-    params?: boolean;
-
     input?: TInput;
     output?: TOutput;
+
+    params?: TParams;
+    query?: TQuery;
+
+    headers?: Record<string, string>;
 
     metadata?: {
         name?: string;

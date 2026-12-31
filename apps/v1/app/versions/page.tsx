@@ -1,196 +1,8 @@
 'use client'
 
+import { PackageEntry, packageGroups, PackageStatus } from '@/lib/site-data';
 import { useMemo, useState } from 'react'
 
-type PackageStatus = 'stable' | 'development' | 'deprecated'
-
-type PackageEntry = {
-    name: string
-    description: string
-    version: string
-    status: PackageStatus
-    category: string
-    recommended?: boolean
-    compatibility?: string
-}
-
-type PackageGroup = {
-    title: string
-    description: string
-    packages: PackageEntry[]
-}
-
-
-const packageGroups: PackageGroup[] = [
-    {
-        title: 'Foundation',
-        description: 'The core underlying packages that power then entire system.',
-        packages: [
-            {
-                name: '@phestus/sdk',
-                description: 'Provides the core typing for the Phestus platform.',
-                version: '0.2.0',
-                status: 'stable',
-                category: 'Foundation',
-                compatibility: 'N/A',
-            },
-            {
-                name: '@phestus/core',
-                description: 'Manages the dependency, lifecycle, state, and systems for Phestus',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Foundation',
-                compatibility: 'Phestus SDK',
-            },
-        ],
-    },
-    {
-        title: 'Modules',
-        description: 'Core capabilities that applications can compose to build their backend.',
-        packages: [
-            {
-                name: '@phestus/event-module',
-                description: 'Provides an event bus for publishing and subscribing to application events.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Events',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/queue-module',
-                description: 'Defines queue capabilities for processing asynchronous work.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Queues',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/job-module',
-                description: 'Provides a foundation for defining and executing background jobs.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Jobs',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/cron-module',
-                description: 'Provides a foundation for defining and executing scheduled background jobs.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Scheduling',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/cache-module',
-                description: 'Allows developers to implement caching natively.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Caching',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/workflow-module',
-                description: 'Connects events, jobs, and queues into reusable workflows.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Workflows',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/auth-module',
-                description: 'Provides authentication and access control capabilities for applications.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Security',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/middleware-module',
-                description: 'Allows developers to build dynamic middleware tailored to their applications.',
-                version: '0.1.1',
-                status: 'stable',
-                category: 'Middleware',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/api-module',
-                description: 'Provides tools to define, manage, and handle API interfaces.',
-                version: '0.2.0',
-                status: 'stable',
-                category: 'API',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/api-client-module',
-                description: 'Provides typed client-side tooling for interacting with the API module.',
-                version: '0.2.0',
-                status: 'stable',
-                category: 'API',
-                compatibility: '@phestus/api-module',
-            },
-            {
-                name: '@phestus/worker-module',
-                description: 'Enables distributed backend workloads, server management, and load balancing.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Workers',
-                compatibility: 'Phestus SDK',
-            },
-            {
-                name: '@phestus/vault-module',
-                description: 'Enables developers to dynamically connect and validate their secrets through Phestus while keeping their ennvironment variables and secrets secure.',
-                version: '0.1.0',
-                status: 'development',
-                category: 'Security',
-                compatibility: 'Phestus SDK',
-            },
-        ],
-    },
-    {
-        title: 'Providers',
-        description: 'Implementations that connect Phestus modules to specific technologies.',
-        packages: [
-            {
-                name: '@phestus/bullmq',
-                description: 'A BullMQ-backed implementation of the Phestus Queue module.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Queue Provider',
-                compatibility: '@phestus/queue-module',
-            },
-            {
-                name: '@phestus/express-api',
-                description: 'An Express.js API provider for deploying APIs defined with the Phestus API module.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'API Provider',
-                compatibility: '@phestus/api-module',
-            },
-        ],
-    },
-    {
-        title: 'Service Adapters',
-        description: 'Adapters for integrating application services with different implementations.',
-        packages: [
-            {
-                name: 'in-memory',
-                description: 'An in-memory service adapter for convenient testing and fast implementation.',
-                version: '0.1.0',
-                status: 'stable',
-                category: 'Service Adapter',
-                compatibility: 'Phestus service interface',
-            },
-            {
-                name: 'postgresql',
-                description: 'This is a custom built service layer built to integrate with PostgreSQL directly. It comes with field, document, and request vlaidation. It has a custom built internal migration engine, and more. All powered via the Phestus Service layer.',
-                version: '0.1.0',
-                status: 'development',
-                category: 'Service Adapter',
-                compatibility: 'Phestus service interface',
-            },
-        ],
-    },
-]
 
 const statusConfig: Record<
     PackageStatus,
@@ -345,31 +157,35 @@ export default function PackageVersions() {
         return packageGroups
             .map((group) => ({
                 ...group,
-                packages: group.packages.filter((item) => {
-                    const matchesSearch =
-                        !query ||
-                        [
-                            item.name,
-                            item.description,
-                            item.category,
-                            item.version,
-                            item.compatibility ?? '',
-                        ].some((value) =>
-                            value.toLowerCase().includes(query),
+                packages: group.packages
+                    .filter((item) => {
+                        const matchesSearch =
+                            !query ||
+                            [
+                                item.name,
+                                item.description,
+                                item.category,
+                                item.version,
+                                item.compatibility ?? '',
+                            ].some((value) =>
+                                value.toLowerCase().includes(query),
+                            )
+
+                        const matchesCategory =
+                            category === 'All' || item.category === category
+
+                        const matchesStatus =
+                            status === 'All' || item.status === status
+
+                        return (
+                            matchesSearch &&
+                            matchesCategory &&
+                            matchesStatus
                         )
-
-                    const matchesCategory =
-                        category === 'All' || item.category === category
-
-                    const matchesStatus =
-                        status === 'All' || item.status === status
-
-                    return (
-                        matchesSearch &&
-                        matchesCategory &&
-                        matchesStatus
-                    )
-                }),
+                    })
+                    .toSorted((a, b) =>
+                        a.name.localeCompare(b.name),
+                    ),
             }))
             .filter((group) => group.packages.length > 0)
     }, [search, category, status])

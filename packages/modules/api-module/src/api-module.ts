@@ -45,7 +45,10 @@ export class ApiModule implements PhestusModule, Api {
         ],
     };
 
-    private endpoints = new Map<string, ApiEndpoint<any, any>>();
+    private endpoints = new Map<
+        string,
+        ApiEndpoint<any, any, any, any>
+    >();
 
     private globalMiddleware: MiddlewareOptions[] = [];
     private initialized = false;
@@ -81,8 +84,18 @@ export class ApiModule implements PhestusModule, Api {
     // Endpoint Registration
     // --------------------------------------------------
 
-    async registerEndpoint<TInput = void, TOutput = void>(
-        endpoint: ApiEndpoint<TInput, TOutput>,
+    async registerEndpoint<
+        TInput = void,
+        TOutput = void,
+        TParams = void,
+        TQuery = void
+    >(
+        endpoint: ApiEndpoint<
+            TInput,
+            TOutput,
+            TParams,
+            TQuery
+        >,
     ): Promise<void> {
         const key = this.getEndpointKey(
             endpoint.method,
@@ -110,8 +123,18 @@ export class ApiModule implements PhestusModule, Api {
     // Endpoint Updates
     // --------------------------------------------------
 
-    async updateEndpoint<TInput = void, TOutput = void>(
-        endpoint: ApiEndpoint<TInput, TOutput>,
+    async updateEndpoint<
+        TInput = void,
+        TOutput = void,
+        TParams = void,
+        TQuery = void
+    >(
+        endpoint: ApiEndpoint<
+            TInput,
+            TOutput,
+            TParams,
+            TQuery
+        >,
     ): Promise<void> {
         const key = this.getEndpointKey(
             endpoint.method,
@@ -172,13 +195,13 @@ export class ApiModule implements PhestusModule, Api {
     getEndpoint(
         method: PhestusApiMethod,
         path: string,
-    ): ApiEndpoint<any, any> | undefined {
+    ): ApiEndpoint<any, any, any, any> | undefined {
         return this.endpoints.get(
             this.getEndpointKey(method, path),
         );
     }
 
-    getEndpoints(): ApiEndpoint<any, any>[] {
+    getEndpoints(): ApiEndpoint<any, any, any, any>[] {
         return Array.from(this.endpoints.values()).map(
             endpoint => this.withMiddleware(endpoint),
         );
@@ -207,9 +230,24 @@ export class ApiModule implements PhestusModule, Api {
     // Middleware Execution
     // --------------------------------------------------
 
-    private withMiddleware<TInput, TOutput>(
-        endpoint: ApiEndpoint<TInput, TOutput>,
-    ): ApiEndpoint<TInput, TOutput> {
+    private withMiddleware<
+        TInput,
+        TOutput,
+        TParams,
+        TQuery
+    >(
+        endpoint: ApiEndpoint<
+            TInput,
+            TOutput,
+            TParams,
+            TQuery
+        >,
+    ): ApiEndpoint<
+        TInput,
+        TOutput,
+        TParams,
+        TQuery
+    > {
         return {
             ...endpoint,
 
@@ -219,8 +257,8 @@ export class ApiModule implements PhestusModule, Api {
                         method: endpoint.method,
                         path: endpoint.path,
                         body: request.body,
-                        params: request.params,
-                        query: request.query,
+                        params: (request.params ?? {}) as Record<string, string>,
+                        query: (request.query ?? {}) as Record<string, string>,
                         headers: request.headers,
                         context: request.context,
                     };

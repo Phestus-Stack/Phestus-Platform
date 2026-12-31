@@ -13,5 +13,5 @@ export const PhestusErrorCodes = {
 export type PhestusStandardErrorCode = typeof PhestusErrorCodes[keyof typeof PhestusErrorCodes];
 
 export type PhestusErrorCode =
-    | PhestusStandardErrorCode
+    | typeof PhestusErrorCodes[keyof typeof PhestusErrorCodes]
     | (string & {});
