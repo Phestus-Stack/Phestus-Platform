@@ -205,7 +205,7 @@ export const packageGroups: PackageGroup[] = [
                 name: 'in-memory',
                 description: 'An in-memory service implementation designed for lightweight development, testing, and rapid prototyping.',
                 version: '0.1.0',
-                status: 'stable',
+                status: 'development',
                 category: 'Service Adapter',
                 compatibility: 'Phestus service interface',
             },

@@ -65,10 +65,16 @@ export const siteNavigation: SiteNavigation = {
                 order: 4,
             },
             {
+                label: 'Insights',
+                href: '/insights',
+                position: 'center',
+                order: 5,
+            },
+            {
                 label: 'Versions',
                 href: '/versions',
                 position: 'center',
-                order: 5,
+                order: 6,
             },
             {
                 label: 'GitHub',
@@ -109,20 +115,12 @@ export const siteNavigation: SiteNavigation = {
                 title: 'Resources',
                 links: [
                     {
-                        label: 'Getting Started',
+                        label: 'Docs',
                         href: '/docs/getting-started/introduction',
                     },
                     {
-                        label: 'Modules',
-                        href: '/docs/modules/introduction',
-                    },
-                    {
-                        label: 'Plugins',
-                        href: '/docs/plugins/introduction',
-                    },
-                    {
-                        label: 'Providers',
-                        href: '/docs/providers/introduction',
+                        label: 'Insights',
+                        href: '/insights',
                     },
                 ],
             },
@@ -144,6 +142,6 @@ export const siteNavigation: SiteNavigation = {
                 ],
             },
         ],
-        copyright: '© 2026 Phestus. All rights reserved.',
+        copyright: '© 2027 Phestus. All rights reserved.',
     },
 }

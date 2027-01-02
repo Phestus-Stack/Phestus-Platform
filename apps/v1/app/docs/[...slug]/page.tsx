@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 
 import {
+    getAllDocumentationSlugs,
     getDocumentation,
 } from '@/lib/docs'
 
@@ -15,6 +16,16 @@ type Props = {
         slug: string[]
     }>
 }
+
+export async function generateStaticParams() {
+    const slugs = await getAllDocumentationSlugs()
+
+    return slugs.map((slug) => ({
+        slug,
+    }))
+}
+
+export const dynamicParams = false
 
 export async function generateMetadata({
     params,

@@ -26,6 +26,62 @@ export function createHeadingId(title: string) {
         .replace(/-+/g, '-')
 }
 
+export async function getAllDocumentationSlugs(): Promise<string[][]> {
+    async function discover(
+        directory: string,
+        parentSlug = '',
+    ): Promise<string[][]> {
+        let entries
+
+        try {
+            entries = await fs.readdir(directory, {
+                withFileTypes: true,
+            })
+        } catch {
+            return []
+        }
+
+        const slugs: string[][] = []
+
+        for (const entry of entries) {
+            if (entry.name.startsWith('.')) continue
+
+            if (entry.isDirectory()) {
+                slugs.push(
+                    ...await discover(
+                        path.join(directory, entry.name),
+                        parentSlug
+                            ? `${parentSlug}/${entry.name}`
+                            : entry.name,
+                    ),
+                )
+
+                continue
+            }
+
+            if (
+                !entry.isFile() ||
+                !entry.name.endsWith('.md') ||
+                entry.name === 'index.md'
+            ) {
+                continue
+            }
+
+            const filename = entry.name.replace(/\.md$/, '')
+
+            const slug = parentSlug
+                ? `${parentSlug}/${filename}`
+                : filename
+
+            slugs.push(slug.split('/'))
+        }
+
+        return slugs
+    }
+
+    return discover(DOCS_DIR)
+}
+
 export function getMarkdownHeadings(
     content: string,
 ): DocumentationHeading[] {
