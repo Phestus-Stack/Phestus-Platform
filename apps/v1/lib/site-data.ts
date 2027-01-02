@@ -183,9 +183,17 @@ export const packageGroups: PackageGroup[] = [
                 name: '@phestus/express-api',
                 description: 'Connects the Phestus API module to Express.js for handling and serving HTTP endpoints.',
                 version: '0.2.0',
-                status: 'development',
+                status: 'stable',
                 category: 'API Provider',
                 compatibility: '@phestus/api-module',
+            },
+            {
+                name: '@phestus/env-vault-provider',
+                description: 'This vault provider implements core read functionality built for simple base case environments.',
+                version: '0.1.0',
+                status: 'stable',
+                category: 'Security',
+                compatibility: '@phestus/vault-module',
             },
         ],
     },
@@ -300,6 +308,12 @@ export const ecosystemData = {
             module: 'API',
             description: 'A ExpressJS api provider that interprets the Phestus API Module for easy deloyment within ExpressJS.',
         },
+        {
+            name: 'ENV Vault Provider',
+            slug: '@phestus/env-vault-provider',
+            module: 'API',
+            description: 'This vault provider implements core read functionality built for simple base case environments.',
+        },
     ],
     serviceAdapters: [
         {
@@ -311,11 +325,6 @@ export const ecosystemData = {
             name: 'PostgreSQL',
             slug: '@phestus/postgresql',
             description: 'The Phestus PostgreSQL adapter is a complete ORM designed to make working with PostgreSQL secure, efficent, reliable, and typesafe.',
-        },
-        {
-            name: 'Custom Service',
-            slug: 'custom',
-            description: 'Build your own service adapter around the systems your application already uses.',
         },
     ],
 }
@@ -330,11 +339,8 @@ export const communityData = {
         title: 'Built with the Assistance of AI',
         paragraphs: [
             'Phestus has been developed with the assistance of artificial intelligence throughout its design, development, documentation, and experimentation. AI is used as a development tool alongside traditional engineering practices, helping with system architecture, problem-solving, code generation, research, and technical validation.',
-
             'AI has also allowed me to explore ideas, tackle complex engineering challenges, and implement solutions that might otherwise have been beyond my current technical abilities. However, AI-generated output is not treated as inherently correct. All generated code and proposed solutions are subject to review, testing, and evaluation before being incorporated into the project.',
-
             'I recognize that the use of AI in software development is a subject of differing opinions, and that some developers may prefer projects built entirely without AI assistance. I respect that perspective.',
-
             'I\'m making this disclosure so that anyone considering using, contributing to, or building with Phestus can make an informed decision. I believe transparency about the tools and processes behind a project is important, and I would rather be upfront about AI\'s involvement than leave room for assumptions.',
         ],
     },

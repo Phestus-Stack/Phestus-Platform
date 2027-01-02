@@ -7,7 +7,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Phestus-Stack/Phestus-Platform.git",
-    "directory": "packages/providers/in-memory"
+    "directory": "packages/services/in-memory"
   },
   "homepage": "https://github.com/Phestus-Stack/Phestus-Platform#readme",
   "keywords": [
